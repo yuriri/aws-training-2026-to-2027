@@ -1,0 +1,63 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Day1 S3 + CloudFront + OAC
+
+Resources:
+  YusaHandsOnS3Bucket:
+    Type: AWS::S3::Bucket
+  YusaHandsOnBucketBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref YusaHandsOnS3Bucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        # HTTPS以外の通信を拒否
+        Statement:
+          - Sid: RequireEncryptionInTransit
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource:
+              - !GetAtt YusaHandsOnS3Bucket.Arn
+              - !Sub "${YusaHandsOnS3Bucket.Arn}/*"
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+          # このCloudFrontにだけ読み取りを許可
+          - Sid: AllowCloudFrontRead
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: S3:GetObject
+            Resource: !Sub "${YusaHandsOnS3Bucket.Arn}/*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${YusaHandsOnCloudFront}"
+
+  YusaHandsOnS3OAC:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub "${AWS::StackName}-oac"
+        Description: OAC for S3 origin
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+  YusaHandsOnCloudFront:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        # 1. ディストリビューションを有効化（必須）
+        Enabled: true
+        DefaultRootObject: index.html
+        # 2. 配信元（S3）
+        Origins:
+          - Id: YusaHandonS3origin
+            DomainName: !GetAtt YusaHandsOnS3Bucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt YusaHandsOnS3OAC.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+        # 3. デフォルトキャッシュビヘイビア（必須）
+        DefaultCacheBehavior:
+          TargetOriginId: YusaHandonS3origin
+          ViewerProtocolPolicy: redirect-to-https
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
