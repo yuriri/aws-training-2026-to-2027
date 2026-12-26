@@ -61,3 +61,8 @@ Resources:
           TargetOriginId: YusaHandonS3origin
           ViewerProtocolPolicy: redirect-to-https
           CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+
+Outputs:
+  CloudFrontURL: # 出力の名前（自由に付ける）
+    Description: 表示確認用のURL # 説明（省略可）
+    Value: !Sub "https://${YusaHandsOnCloudFront.DomainName}" # 表示する値
