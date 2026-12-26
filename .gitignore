@@ -1,0 +1,48 @@
+# --- 秘密情報（最重要） ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials
+aws-exports.js
+secrets.json
+*.secret.*
+
+# --- AWS / デプロイ生成物 ---
+.aws-sam/
+samconfig.toml
+.serverless/
+.build/
+cdk.out/
+packaged.yaml
+packaged.yml
+*.zip
+outputs.json
+cfn-output*.json
+
+# --- Node / フロントエンド ---
+node_modules/
+dist/
+.vite/
+.cache/
+coverage/
+*.log
+npm-debug.log*
+.npm/
+
+# --- Python（Lambdaで使う場合） ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# --- エディタ / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- 現場の情報を誤って入れないための保険 ---
+work-*/
+company-*/
