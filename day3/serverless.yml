@@ -32,4 +32,4 @@ appSync:
   resolvers:
     Query.translate:
       kind: UNIT
-      dataSources: translateLambda
+      dataSource: translateLambda
