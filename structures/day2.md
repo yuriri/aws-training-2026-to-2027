@@ -53,4 +53,4 @@ Amazon TranslateとCloudWatch Logsは、テンプレートには書かない（A
 
 ## Day1とのつながり
 
-Day3で、Day1のCloudFrontから `/api/*` へのアクセスを、このAPI Gatewayに振り分ける。
+1月に、Day1のCloudFrontから `/api/*` へのアクセスを、このAPI Gatewayに振り分ける。
