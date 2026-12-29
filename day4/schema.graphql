@@ -1,0 +1,8 @@
+type Translation {
+  input: String!
+  output: String!
+}
+
+type Query {
+  translate(text: String!): Translation!
+}

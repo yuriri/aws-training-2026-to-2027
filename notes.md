@@ -12,3 +12,11 @@
   - RoleとPermissionの違い：Roleは何をしていいか、Permissionは誰が呼ぶか
   - Principalはそのアクションやリクエストを実行する主体のこと、サービス名などの多くは`サービス名.amazonaws.com`と決まっている
 - つまずいたこと
+
+## Day3（12/30） AWS：Serverless Framework + AppSync
+- 分かったこと：Serverlessのテンプレートの書き方、AppSyncからGraphQLを呼ぶ方法、クエリを送る方法、schema.graphqlの意味
+- つまづいたこと：テンプレートでのIDとかの呼び方の書き方がよくわからなかった
+
+## Day4 セキュリティ：認証
+- 分かったこと：Cognitoでの認証の流れ
+- つまづいたこと：認証の流れの何をみて何をしているかがよくわからなかったので都度聞いた、コマンドでログインしたりしたがコマンドの中身がよくわからなかった
