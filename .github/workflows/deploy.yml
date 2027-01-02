@@ -1,0 +1,24 @@
+name: Deploy Day6
+
+on:
+  push:
+    branches: [main]
+    paths: # このファイルが変わったときだけ動く
+      - summary-api-yusa-handson.yml
+      - .github/workflows/deploy.yml
+
+permissions:
+  id-token: write # トークンを発行してもらう許可
+  contents: read  # リポジトリを読む許可
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7 # ファイルを取ってくる
+      - uses: aws-actions/configure-aws-credentials@v6 # Roleを借りる
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ap-northeast-1
+      - name: Deploy
+        run: aws cloudformation deploy --template-file summary-api-yusa-handson.yml --stack-name yusa-handson-day6 --capabilities CAPABILITY_IAM --no-fail-on-empty-changeset

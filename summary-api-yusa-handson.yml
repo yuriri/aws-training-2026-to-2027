@@ -1,0 +1,75 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Day6 Lambda + Bedrock Summary Application
+
+Resources:
+  YusaHandsOnSummaryLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 7
+  YusaHandsOnSummaryRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action: sts:AssumeRole
+            Principal:
+              Service:
+                - lambda.amazonaws.com
+      Policies:
+        - PolicyName: AllowBedrock
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - bedrock:InvokeModel
+                Resource: arn:aws:bedrock:ap-northeast-1::foundation-model/amazon.nova-lite-v1:0
+        - PolicyName: AllowWriteOwnLog
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt YusaHandsOnSummaryLogGroup.Arn
+
+  YusaHandsOnSummaryFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.13
+      Role: !GetAtt YusaHandsOnSummaryRole.Arn
+      Handler: index.lambda_handler
+      Timeout: 29
+      LoggingConfig:
+        LogGroup: !Ref YusaHandsOnSummaryLogGroup
+      Code:
+        ZipFile: |
+          import json
+          import boto3
+
+          bedrock = boto3.client("bedrock-runtime")
+
+          def lambda_handler(event, context):
+            body = json.loads(event.get("body") or "{}")
+            text = body.get("text", "")
+            if not text:
+              return {"statusCode": 400, "body": json.dumps({"error": "text is required"})}
+            
+            result = bedrock.converse(
+              modelId="amazon.nova-lite-v1:0",
+              system=[{"text": "あなたは要約の担当です。送られた文章を、日本語で3つの箇条書きに要約してください。"}],
+              messages=[{"role": "user", "content": [{"text": text}]}],
+              inferenceConfig={"maxTokens": 500, "temperature": 0.2},
+            )
+            print(json.dumps(result["usage"]))
+
+            summary = result["output"]["message"]["content"][0]["text"]
+
+            return {
+              "statusCode": 200,
+              "headers": {"Content-Type": "application/json; charset=utf-8"},
+              "body": json.dumps({"summary": summary}, ensure_ascii=False)
+            }
