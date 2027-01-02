@@ -60,9 +60,9 @@ Resources:
             
             result = bedrock.converse(
               modelId="amazon.nova-lite-v1:0",
-              system=[{"text": "あなたは要約の担当です。送られた文章を、日本語で3つの箇条書きに要約してください。"}],
+              system=[{"text": "あなたは会議の要約担当です。送られた文章を日本語で要約してください。見出しは「決まったこと」「やること（担当・期限）」「まだ決まっていないこと」の3つにし、各項目は短い1文で書いてください。文章にないことは書かず、担当や期限が分からないときは「不明」と書いてください。"}],
               messages=[{"role": "user", "content": [{"text": text}]}],
-              inferenceConfig={"maxTokens": 500, "temperature": 0.2},
+              inferenceConfig={"maxTokens": 800, "temperature": 0.2},
             )
             print(json.dumps(result["usage"]))
 
