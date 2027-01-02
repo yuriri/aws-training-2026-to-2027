@@ -32,6 +32,27 @@ Resources:
             Condition:
               StringEquals:
                 AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${YusaHandsOnCloudFront}"
+  YusaHandsOnHeadersPolicy:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub "${AWS::StackName}-headers"
+        Comment: Security headers for hands-on
+        SecurityHeadersConfig:
+          StrictTransportSecurity: # 次からは必ずHTTPS
+            AccessControlMaxAgeSec: 31536000 # 1年（秒）
+            Override: true
+          ContentTypeOptions: # 種類を勝手に推測しない
+            Override: true
+          FrameOptions: # ほかのサイトの枠の中に表示しない
+            FrameOption: DENY
+            Override: true
+          ReferrerPolicy: # 元のURLを詳しく教えない
+            ReferrerPolicy: strict-origin-when-cross-origin
+            Override: true
+          ContentSecurityPolicy: # 自分のサイトのファイルだけ動かす
+            ContentSecurityPolicy: "default-src 'self'"
+            Override: true
   YusaHandsOnS3OAC:
     Type: AWS::CloudFront::OriginAccessControl
     Properties:
@@ -60,6 +81,7 @@ Resources:
           TargetOriginId: YusaHandonS3origin
           ViewerProtocolPolicy: redirect-to-https
           CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+          ResponseHeadersPolicyId: !Ref YusaHandsOnHeadersPolicy
 Outputs:
   CloudFrontURL: # 出力の名前（自由に付ける）
     Description: 表示確認用のURL # 説明（省略可）
