@@ -73,3 +73,46 @@ Resources:
               "headers": {"Content-Type": "application/json; charset=utf-8"},
               "body": json.dumps({"summary": summary}, ensure_ascii=False)
             }
+  YusaHandsOnSummaryApi: # APIの本体
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Sub "${AWS::StackName}-summary-api"
+      ProtocolType: HTTP
+
+  YusaHandsOnSummaryIntegration: # どのLambdaにつなぐか
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref YusaHandsOnSummaryApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt YusaHandsOnSummaryFunction.Arn
+      PayloadFormatVersion: "2.0"
+
+  YusaHandsOnSummaryRoute: # どのURLで受け付けるか
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref YusaHandsOnSummaryApi
+      RouteKey: "POST /summary"
+      Target: !Sub "integrations/${YusaHandsOnSummaryIntegration}"
+
+  YusaHandsOnSummaryStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref YusaHandsOnSummaryApi
+      StageName: $default
+      AutoDeploy: true
+      DefaultRouteSettings: # 呼びすぎを防ぐ
+        ThrottlingRateLimit: 1 # 1秒に1回くらいまで
+        ThrottlingBurstLimit: 2 # 一度に来てよい数
+
+  YusaHandsOnSummaryPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref YusaHandsOnSummaryFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${YusaHandsOnSummaryApi}/*"
+
+Outputs:
+  SummaryApiUrl:
+    Description: Summary API URL
+    Value: !Sub "${YusaHandsOnSummaryApi.ApiEndpoint}/summary"
